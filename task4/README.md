@@ -9,12 +9,12 @@
 
 | 图中要求 | 完成情况 | 证据 |
 | --- | --- | --- |
-| 部署 RM 赛场仿真，RViz2 查看点云与 IMU | 无界面启动 Gazebo，Point-LIO 输出 `/cloud_registered`、`/livox/imu` | [rviz_lidar.png](./screenshots/rviz_lidar.png)、[imu_data.png](./screenshots/imu_data.png) |
+| 部署 RM 赛场仿真，RViz2 查看点云与 IMU | 无界面启动 Gazebo，RViz2 查看 `/livox/lidar/pointcloud` 与 `/cloud_registered`；IMU 因 RViz2 无内置显示插件，用 `/livox/imu` 原始数据曲线验证 | [rviz_lidar.png](./screenshots/rviz_lidar.png)、[imu_data.png](./screenshots/imu_data.png) |
 | FAST-LIO / Point-LIO 建图，保存 PCD 并转 PGM+YAML | 运行 Point-LIO，保存 2,215,587 点点云；自写 `pcd2pgm` 转栅格 | [RMUL_slam.pcd](./maps/RMUL_slam.pcd)、[RMUL_slam.pgm](./maps/RMUL_slam.pgm)、[slam_map.png](./screenshots/slam_map.png) |
 | 配置 ICP 或 AMCL 重定位，测试带偏差初始位姿收敛 | AMCL + 启动初始位姿；带 0.45 m / 29° 偏差后横向收敛到 0.05 m，偏航回到真实朝向（误差约 1–3°） | [amcl_convergence.png](./screenshots/amcl_convergence.png) |
 | 手写 C++ 二维栅格 A\*，输入起终点输出最短路径并可视化 | `a_star_planner` 支持 Dijkstra / 曼哈顿 / 欧氏三种启发函数，RViz Path + Marker 可视化 | [astar_compare.png](./screenshots/astar_compare.png) |
 | 对比三种启发函数的扩展节点数与路径差异并写结论 | 同一起终点实测对比，见下表与“A\* 结论” | 本文档 |
-| 启动 Nav2 指点导航，调 costmap 膨胀半径与最大速度，录 30 s 避障 GIF | Nav2 + TEB，膨胀 0.6/0.7 → 0.65/0.75 m，最大速度 3.0 → 1.5 m/s；5/5 目标成功 | [nav_avoidance.gif](./screenshots/nav_avoidance.gif)、[nav_result.png](./screenshots/nav_result.png) |
+| 启动 Nav2 指点导航，调 costmap 膨胀半径与最大速度，录 30 s 避障 GIF | Nav2 + TEB，膨胀 0.6/0.7 → 0.65/0.75 m，最大速度 3.0 → 1.5 m/s；5/5 目标成功；GIF 为 30 s 导航数据回放（非 RViz 录屏，见 5.3） | [nav_avoidance.gif](./screenshots/nav_avoidance.gif)、[nav_result.png](./screenshots/nav_result.png) |
 
 ## 二、目录结构
 
@@ -85,6 +85,9 @@ source install/setup.bash
 cd ~/projects/bjfu-nav-tantaipenghui/task4
 source /opt/ros/humble/setup.bash
 source ~/projects/pb_rm_simulation/install/setup.bash
+
+# Point-LIO 不会自动创建 PCD 目录，首次运行前先建好
+mkdir -p ~/projects/pb_rm_simulation/src/rm_localization/point_lio/PCD
 ros2 launch launch/slam_mapping.launch.py rviz:=false
 ```
 
@@ -125,19 +128,22 @@ cmake --build /tmp/pcd2pgm_build -j4
 
 1. z 方向直方图峰值估计地面高度（本次 −0.176 m）；
 2. 障碍带 `[ground+0.30, ground+1.50]`，避免地面噪点进入障碍；
-3. 按 0.05 m 分辨率投影，障碍格至少 3 个点，空闲格来自地面点；
+3. 过滤雷达 0.40 m 内的机器人自身点，按 0.05 m 分辨率投影，障碍格至少 3 个点，空闲格来自地面点；
 4. 去除面积 < 25 格的孤立连通域，再膨胀一圈封闭稀疏缝隙；
 5. 输出三值 PGM（0 占据 / 205 未知 / 254 空闲）与 Nav2 YAML。
+
+> 仓库中的 `RMUL_slam.pcd` 是先用 `pcd_downsample` 做 0.06 m 体素下采样的版本；
+> 原始 68 MB 点云未入库，避免仓库过大。
 
 结果：**296 × 233 @ 0.05 m，原点 (−6.20, −2.33)**，见
 [slam_map.png](./screenshots/slam_map.png)。场地的四面围墙、中央隔板和障碍物轮廓均可辨认。
 
 ### 4.4 RViz2 查看点云与 IMU
 
-- 点云：`/cloud_registered`（`camera_init` 系）与 `/livox/lidar/pointcloud`；
-  截图见 [rviz_lidar.png](./screenshots/rviz_lidar.png)。
+- 原始点云：`/livox/lidar/pointcloud` 可在 RViz2 中直接查看；Point-LIO 的建图点云发布为
+  `/cloud_registered`（`camera_init` 系）。RViz2 截图见 [rviz_lidar.png](./screenshots/rviz_lidar.png)。
 - IMU：RViz2 默认发行版没有 IMU 显示插件，因此使用 `/livox/imu` 原始数据绘制
-  加速度与角速度曲线，见 [imu_data.png](./screenshots/imu_data.png)（200 帧，约 10 Hz）。
+  加速度与角速度曲线，见 [imu_data.png](./screenshots/imu_data.png)（200 帧，约 100 Hz）。
 
 ### 4.5 AMCL 重定位与偏差收敛
 
@@ -163,12 +169,19 @@ amcl:
 收敛到 **0.05 m**，偏航回到真实朝向附近（本次约 −11°，真实约 −12°，误差 <3°），
 曲线见 [amcl_convergence.png](./screenshots/amcl_convergence.png)。
 
+> 任务要求在 RViz2 中给定带偏差的初始位姿。RViz2 的 **2D Pose Estimate** 工具底层发布的
+> 就是 `/initialpose`（`PoseWithCovarianceStamped`）；本次在无界面环境下用命令行等价注入，
+> 消息类型与字段和 RViz2 一致，协方差按测试需要设置。
+
 > 调试结论：`update_min_d/update_min_a` 默认 0.25 m / 0.2 rad，机器人小幅移动时 AMCL
 > 根本不会执行滤波更新，看起来“不收敛”；调小到 0.05 后即可正常收敛。
 
 ## 五、第 6 周：手写 A\* 与 Nav2
 
 ### 5.1 A\* 实现
+
+核心类是 `a_star_planner::AStarPlanner`（`include/a_star_planner/a_star_planner.hpp`），
+输入栅格起终点，输出路径、扩展节点数、路径代价与耗时：
 
 - 8 邻域搜索，直线代价 1、斜向代价 √2，禁止斜穿障碍角点；
 - `GridMap` 三值：0 空闲、100 占据、−1 未知；未知按障碍处理；
@@ -222,6 +235,7 @@ ros2 launch launch/nav_demo.launch.py rviz:=true
 链路说明：
 
 - Gazebo 使用 `RMUL2024_world_dynamic_obstacles.world`，场地内包含额外障碍物；
+- 地图使用本次 SLAM 生成的 `maps/RMUL_slam.yaml`（不是 `a_star_planner/maps/RMUL.yaml`）；
 - Point-LIO 提供 10 Hz 里程计；`sim_bridge.py` 发布 `odom -> base_link`；
 - `pointcloud_to_laserscan` 将 `/livox/lidar/pointcloud` 转为 `/scan`（高度 0–1.5 m）；
 - `nav2_bringup` 启动 map_server、AMCL、planner、controller、behavior、BT；
@@ -242,7 +256,19 @@ ros2 launch launch/nav_demo.launch.py rviz:=true
 
 导航测试：从 `(0,0)` 出发，依次发送
 `(2.5,0.8) → (2.5,-0.5) → (0.8,-0.5) → (0.8,0.8) → (2.2,0.0)`，
-**5/5 全部 SUCCEEDED**，单段平均约 2.5 s，最终误差在 0.25 m 目标容差内。
+**5/5 全部 SUCCEEDED**，单段平均约 2.7 s，最终误差在 0.25 m 目标容差内。
+
+```text
+[INFO] [nav_route_driver]: 目标 (2.5, 0.8) 完成，status=4
+[INFO] [nav_route_driver]: 目标 (2.5, -0.5) 完成，status=4
+[INFO] [nav_route_driver]: 目标 (0.8, -0.5) 完成，status=4
+[INFO] [nav_route_driver]: 目标 (0.8, 0.8) 完成，status=4
+[INFO] [nav_route_driver]: 目标 (2.2, 0.0) 完成，status=4
+```
+
+> 任务里的“指点导航”在 RViz2 中对应 **Nav2 Goal / 2D Goal Pose** 工具；它们与
+> `nav_route.py` 发送的是同一个 `/navigate_to_pose` action。本次为了无界面可复现，
+> 用脚本按同样的 action 接口连续发送目标点，RViz2 只用于可视化。
 
 ```bash
 python3 tools/nav_route.py          # 依次发送 5 个目标点
