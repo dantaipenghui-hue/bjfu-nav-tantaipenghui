@@ -23,14 +23,20 @@ BJFU 森林狼战队算法组 · 零基础培训个人练习仓库（Git / GitHu
 │   ├── README.md           # 设计说明、运行步骤、验证记录
 │   ├── ros2_ws/src/rm_oop_demo  # ROS 2 功能包（节点 / msg / srv / launch / rviz）
 │   └── screenshots/        # rqt_graph、TF 树、RViz2 截图与录屏
-└── task4/                  # 任务四：Hello SLAM & Planning
-    ├── README.md           # SLAM / A* / Nav2 实现、调参与验收记录
-    ├── a_star_planner/     # 手写 C++ 栅格 A* ROS 2 功能包
-    ├── config/             # Point-LIO 保存配置、Nav2 调参文件
-    ├── launch/             # 无界面仿真 + SLAM、Nav2 演示 launch
-    ├── maps/               # PCD 点云图、PGM/YAML 栅格地图
-    ├── tools/              # pcd2pgm、位姿桥接、录制与 GIF 渲染
-    └── screenshots/        # A* 对比、SLAM 地图、AMCL 收敛、避障 GIF
+├── task4/                  # 任务四：Hello SLAM & Planning
+│   ├── README.md           # SLAM / A* / Nav2 实现、调参与验收记录
+│   ├── a_star_planner/     # 手写 C++ 栅格 A* ROS 2 功能包
+│   ├── config/             # Point-LIO 保存配置、Nav2 调参文件
+│   ├── launch/             # 无界面仿真 + SLAM、Nav2 演示 launch
+│   ├── maps/               # PCD 点云图、PGM/YAML 栅格地图
+│   ├── tools/              # pcd2pgm、位姿桥接、录制与 GIF 渲染
+│   └── screenshots/        # A* 对比、SLAM 地图、AMCL 收敛、避障 GIF
+└── task5/                  # 任务五：Hello Decision
+    ├── README.md           # 行为树设计、节点说明与验收记录
+    ├── config/             # sentry_decision.xml（含 TreeNodesModel）
+    ├── include/ src/       # 自定义节点与主程序
+    ├── screenshots/        # Groot2 决策树截图
+    └── logs/               # 手动场景与自动模拟运行日志
 ```
 
 ## 任务索引
@@ -41,6 +47,7 @@ BJFU 森林狼战队算法组 · 零基础培训个人练习仓库（Git / GitHu
 | task2 | C++ 基础练习（hello_world / score_stats / swap）+ VS Code 断点单步调试 | [task2/README.md](./task2/README.md) |
 | task3 | ROS 2 面向对象节点：底盘里程计 + 裁判模拟 + 键盘遥控 + TF2 | [task3/README.md](./task3/README.md) |
 | task4 | Hello SLAM & Planning：Point-LIO 建图 + AMCL 重定位 + 手写 A* + Nav2 避障 | [task4/README.md](./task4/README.md) |
+| task5 | Hello Decision：BehaviorTree.CPP 行为树 + Groot2 编排哨兵战术决策 | [task5/README.md](./task5/README.md) |
 
 ## 快速验收 task2
 
@@ -105,6 +112,21 @@ python3 tools/nav_route.py
 结果、参数与踩坑记录见 [task4/README.md](./task4/README.md)；PCD/PGM 地图见
 [task4/maps](./task4/maps/)，A* 对比、AMCL 收敛与 30 s 避障 GIF 见
 [task4/screenshots](./task4/screenshots/)。
+
+## 快速验收 task5
+
+```bash
+cd bjfu-nav-tantaipenghui/task5
+cmake -S . -B build -DCMAKE_PREFIX_PATH=$HOME/.local   # BehaviorTree.CPP 4.6.2 装在 ~/.local
+cmake --build build -j4
+
+./build/sentry_bt --tree config/sentry_decision.xml
+# 依次输入 start → hit 150 → ammo 40 → end，观察分支实时切换
+```
+
+决策树可用 `groot2 --file config/sentry_decision.xml` 打开；结构与节点说明见
+[task5/README.md](./task5/README.md)，Groot2 截图见 [task5/screenshots](./task5/screenshots/)，
+手动场景与自动模拟日志见 [task5/logs](./task5/logs/)。
 
 ## 分支说明
 

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  哨兵（Sentry）战术决策树 —— 任务五 Hello Decision
+  优先级（从左到右、从高到低）：
+    1. 未开赛          -> 基地待命
+    2. 赛中 & 低血量   -> 立即中断当前行为，前往补给区（Reactive 打断）
+    3. 赛中 & 弹量充足 -> 巡逻中心区域
+    4. 赛中 & 缺弹     -> 退回基地防守
+
+  TreeNodesModel 由 `./build/sentry_bt --print-models` 生成后内嵌，
+  这样 Groot2 打开时能识别自定义节点的类型/端口，不会弹 Model Importer。
+-->
+<root BTCPP_format="4" main_tree_to_execute="SentryDecision">
+  <BehaviorTree ID="SentryDecision">
+    <ReactiveSequence name="每帧刷新裁判数据">
+      <RefereeMockNode name="裁判数据Mock"/>
+      <ReactiveFallback name="哨兵战术决策">
+        <ReactiveSequence name="在赛中">
+          <IsGameStarted name="比赛已开始？"/>
+          <ReactiveFallback name="赛中优先级">
+            <ReactiveSequence name="低血优先补给">
+              <IsHpLow name="血量低于阈值？" threshold="60"/>
+              <GoToSupply name="前往补给区" duration="4.0"/>
+            </ReactiveSequence>
+            <ReactiveSequence name="有弹巡逻">
+              <HasEnoughAmmo name="弹量充足？" min_ammo="50"/>
+              <PatrolCenter name="巡逻中心区域" duration="6.0"/>
+            </ReactiveSequence>
+            <DefendBase name="缺弹退回基地" duration="5.0"/>
+          </ReactiveFallback>
+        </ReactiveSequence>
+        <DefendBase name="未开赛基地待命" duration="5.0"/>
+      </ReactiveFallback>
+    </ReactiveSequence>
+  </BehaviorTree>
+
+  <TreeNodesModel>
+    <Action ID="DefendBase">
+      <input_port name="duration" type="double" default="0.0">模拟移动耗时(秒)，&lt;=0 使用节点默认值</input_port>
+    </Action>
+    <Action ID="GoToSupply">
+      <input_port name="duration" type="double" default="0.0">模拟移动耗时(秒)，&lt;=0 使用节点默认值</input_port>
+    </Action>
+    <Condition ID="HasEnoughAmmo">
+      <input_port name="min_ammo" type="int" default="50">巡逻所需最低弹量</input_port>
+    </Condition>
+    <Condition ID="IsGameStarted"/>
+    <Condition ID="IsHpLow">
+      <input_port name="threshold" type="int" default="60">低血量阈值</input_port>
+    </Condition>
+    <Action ID="PatrolCenter">
+      <input_port name="duration" type="double" default="0.0">模拟移动耗时(秒)，&lt;=0 使用节点默认值</input_port>
+    </Action>
+    <Action ID="RefereeMockNode"/>
+  </TreeNodesModel>
+</root>
