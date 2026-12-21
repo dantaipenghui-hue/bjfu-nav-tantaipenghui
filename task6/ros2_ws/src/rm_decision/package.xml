@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>rm_decision</name>
+  <version>0.1.0</version>
+  <description>哨兵行为树决策节点：裁判状态订阅 + Nav2 异步导航动作 + /supply_hp 补给</description>
+  <maintainer email="dantaipenghui@gmail.com">dantaipenghui</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <depend>rclcpp</depend>
+  <depend>rclcpp_action</depend>
+  <depend>std_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>nav2_msgs</depend>
+  <depend>ament_index_cpp</depend>
+  <depend>rm_referee_mock</depend>
+  <depend>behaviortree_cpp</depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

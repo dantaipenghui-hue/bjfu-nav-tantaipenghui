@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  哨兵自主巡航决策树（综合任务 · 第 8 周）
+  优先级：未开赛待命 > 低血回防补给 > 有弹出击中心点 > 缺弹回防
+
+  低血分支由 ReactiveSequence 承载：巡逻途中血量跌破阈值时，
+  正在 RUNNING 的 NavToPoseAction 会被 halt 并取消 Nav2 目标，
+  同一次 tick 内切到「回防补给区 → /supply_hp 回血 → 再出击」。
+  分支内部用普通 Sequence 保留执行记忆，避免补给动作被重复触发的导航打断。
+-->
+<root BTCPP_format="4" main_tree_to_execute="SentryDecision">
+  <BehaviorTree ID="SentryDecision">
+    <ReactiveSequence name="每帧同步裁判数据">
+      <RefereeStateSync name="裁判状态同步"/>
+      <ReactiveFallback name="哨兵战术决策">
+        <ReactiveSequence name="在赛中">
+          <IsGameStarted name="比赛已开始？"/>
+          <ReactiveFallback name="赛中优先级">
+            <ReactiveSequence name="低血回防补给">
+              <IsHpLow name="血量低于阈值？" threshold="60"/>
+              <Sequence name="回防并补给">
+                <NavToPoseAction name="回防补给区" x="0.5" y="0.0" yaw="0.0" timeout="90.0"/>
+                <CallSupplyHp name="补给区回血" amount="200"/>
+                <HoldPosition name="补给后待命" duration="1.0"/>
+              </Sequence>
+            </ReactiveSequence>
+            <ReactiveSequence name="有弹出击">
+              <HasEnoughAmmo name="弹量充足？" min_ammo="50"/>
+              <Sequence name="出击">
+                <NavToPoseAction name="出击中心点" x="3.0" y="0.0" yaw="0.0" timeout="120.0"/>
+                <HoldPosition name="中心点待命" duration="3.0"/>
+              </Sequence>
+            </ReactiveSequence>
+            <NavToPoseAction name="缺弹回防" x="0.5" y="0.0" yaw="0.0" timeout="90.0"/>
+          </ReactiveFallback>
+        </ReactiveSequence>
+        <NavToPoseAction name="未开赛待命" x="0.5" y="0.0" yaw="0.0" timeout="90.0"/>
+      </ReactiveFallback>
+    </ReactiveSequence>
+  </BehaviorTree>
+
+  <TreeNodesModel>
+    <Action ID="RefereeStateSync"/>
+    <Condition ID="IsGameStarted"/>
+    <Condition ID="IsHpLow">
+      <input_port name="threshold" type="int" default="60">低血量阈值</input_port>
+    </Condition>
+    <Condition ID="HasEnoughAmmo">
+      <input_port name="min_ammo" type="int" default="50">巡逻所需最低弹量</input_port>
+    </Condition>
+    <Action ID="NavToPoseAction">
+      <input_port name="x" type="double" default="0.0">目标点 x（米）</input_port>
+      <input_port name="y" type="double" default="0.0">目标点 y（米）</input_port>
+      <input_port name="yaw" type="double" default="0.0">目标朝向（弧度）</input_port>
+      <input_port name="frame_id" type="string" default="map">目标点坐标系</input_port>
+      <input_port name="timeout" type="double" default="120.0">导航超时时间（秒）</input_port>
+    </Action>
+    <Action ID="CallSupplyHp">
+      <input_port name="amount" type="int" default="200">请求回血量，0 表示回满</input_port>
+    </Action>
+    <Action ID="HoldPosition">
+      <input_port name="duration" type="double" default="3.0">原地待命时间（秒）</input_port>
+    </Action>
+  </TreeNodesModel>
+</root>

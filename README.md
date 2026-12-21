@@ -31,12 +31,20 @@ BJFU 森林狼战队算法组 · 零基础培训个人练习仓库（Git / GitHu
 │   ├── maps/               # PCD 点云图、PGM/YAML 栅格地图
 │   ├── tools/              # pcd2pgm、位姿桥接、录制与 GIF 渲染
 │   └── screenshots/        # A* 对比、SLAM 地图、AMCL 收敛、避障 GIF
-└── task5/                  # 任务五：Hello Decision
-    ├── README.md           # 行为树设计、节点说明与验收记录
-    ├── config/             # sentry_decision.xml（含 TreeNodesModel）
-    ├── include/ src/       # 自定义节点与主程序
-    ├── screenshots/        # Groot2 决策树截图
-    └── logs/               # 手动场景与自动模拟运行日志
+├── task5/                  # 任务五：Hello Decision
+│   ├── README.md           # 行为树设计、节点说明与验收记录
+│   ├── config/             # sentry_decision.xml（含 TreeNodesModel）
+│   ├── include/ src/       # 自定义节点与主程序
+│   ├── screenshots/        # Groot2 决策树截图
+│   └── logs/               # 手动场景与自动模拟运行日志
+└── task6/                  # 综合任务：哨兵自主巡航决策系统
+    ├── README.md           # 依赖、启动步骤、结构图、闭环 GIF 与踩坑记录
+    ├── ros2_ws/src/
+    │   ├── rm_referee_mock/  # 裁判状态话题 + /supply_hp 服务
+    │   ├── rm_decision/      # SentryDecisionNode + NavToPoseAction + 行为树 XML
+    │   └── rm_bringup/       # Gazebo + SLAM + Nav2 + 决策 launch 与配置
+    ├── logs/               # 闭环决策日志
+    └── screenshots/        # 行为树结构图、闭环仿真 GIF
 ```
 
 ## 任务索引
@@ -48,6 +56,7 @@ BJFU 森林狼战队算法组 · 零基础培训个人练习仓库（Git / GitHu
 | task3 | ROS 2 面向对象节点：底盘里程计 + 裁判模拟 + 键盘遥控 + TF2 | [task3/README.md](./task3/README.md) |
 | task4 | Hello SLAM & Planning：Point-LIO 建图 + AMCL 重定位 + 手写 A* + Nav2 避障 | [task4/README.md](./task4/README.md) |
 | task5 | Hello Decision：BehaviorTree.CPP 行为树 + Groot2 编排哨兵战术决策 | [task5/README.md](./task5/README.md) |
+| task6 | 综合任务：裁判模拟 + SLAM/Nav2 + 行为树串成哨兵自主巡航闭环 | [task6/README.md](./task6/README.md) |
 
 ## 快速验收 task2
 
@@ -127,6 +136,26 @@ cmake --build build -j4
 决策树可用 `groot2 --file config/sentry_decision.xml` 打开；结构与节点说明见
 [task5/README.md](./task5/README.md)，Groot2 截图见 [task5/screenshots](./task5/screenshots/)，
 手动场景与自动模拟日志见 [task5/logs](./task5/logs/)。
+
+## 快速验收 task6
+
+```bash
+source /opt/ros/humble/setup.bash
+source ~/projects/pb_rm_simulation/install/setup.bash   # 外部 RM 仿真依赖
+
+cd bjfu-nav-tantaipenghui/task6/ros2_ws
+colcon build --symlink-install
+source install/setup.bash
+
+ros2 launch rm_bringup sentry_bringup.launch.py         # 无界面，可在 25 s 后看闭环
+ros2 launch rm_bringup sentry_bringup.launch.py rviz:=true  # 带 RViz2
+```
+
+场景自动执行：开赛 → 出击中心点 `(3.0, 0.0)` → 途中血量打到 25 → 取消目标回防
+`(0.5, 0.0)` → 调 `/supply_hp` 回满 → 再出击。闭环日志见
+[task6/logs/closed_loop.log](./task6/logs/closed_loop.log)，行为树结构图与仿真 GIF 见
+[task6/screenshots](./task6/screenshots/)，三个功能包的说明与踩坑记录见
+[task6/README.md](./task6/README.md)。
 
 ## 分支说明
 

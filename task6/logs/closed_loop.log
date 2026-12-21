@@ -1,0 +1,80 @@
+[INFO] [1797846695.085634134] [referee_mock_node]: 裁判模拟启动：HP 200/200，弹量 300；2.0 s 后自动开赛，开赛后 6.0 s 注入低血量 25
+[INFO] [1797846695.142393749] [sentry_decision_node]: [裁判] HP 200/200 | 弹量 300 | 比赛 未开始
+[INFO] [1797846695.142437659] [sentry_decision_node]: [条件] 比赛未开始（基地待命）
+[INFO] [1797846695.142465958] [sentry_decision_node]: [动作] 未开赛待命：下发导航目标 (0.50, 0.00)
+[WARN] [1797846695.142495678] [sentry_decision_node]: [动作] 未开赛待命：等待 Nav2 /navigate_to_pose 动作服务器
+[INFO] [1797846695.142569488] [sentry_decision_node]: [决策] 当前执行节点：未开赛待命
+[INFO] [1797846696.142399787] [sentry_decision_node]: [动作] 未开赛待命：目标已被 Nav2 接受
+[INFO] [1797846697.085837058] [referee_mock_node]: 比赛开始（game_progress=4），哨兵开始自主决策
+[INFO] [1797846697.092424124] [sentry_decision_node]: [裁判] HP 200/200 | 弹量 300 | 比赛 进行中
+[INFO] [1797846697.092469555] [sentry_decision_node]: [条件] 比赛已开始
+[WARN] [1797846697.092478385] [sentry_decision_node]: [条件] 血量 200 >= 阈值 60：血量正常
+[INFO] [1797846697.092484433] [sentry_decision_node]: [条件] 弹量 300，满足巡逻阈值 50
+[INFO] [1797846697.092502861] [sentry_decision_node]: [动作] 出击中心点：下发导航目标 (3.00, 0.00)
+[WARN] [1797846697.092776834] [sentry_decision_node]: [中断] 未开赛待命：被更高优先级分支抢占，取消当前导航目标
+[INFO] [1797846697.093038157] [sentry_decision_node]: [决策] 当前执行节点：出击中心点
+[INFO] [1797846697.142475870] [sentry_decision_node]: [动作] 出击中心点：目标已被 Nav2 接受
+[WARN] [1797846697.192483806] [sentry_decision_node]: [动作] 出击中心点：导航失败（code=5），1.5 s 后第 1 次重试
+[INFO] [1797846698.842490985] [sentry_decision_node]: [动作] 出击中心点：目标已被 Nav2 接受
+[WARN] [1797846703.085944868] [referee_mock_node]: 哨兵在前往中心点途中被命中：HP 200 -> 25（触发低血回防）
+[INFO] [1797846703.093309979] [sentry_decision_node]: [裁判] HP 25/200 | 弹量 300 | 比赛 进行中
+[WARN] [1797846703.093360299] [sentry_decision_node]: [条件] 血量 25 < 阈值 60：低血，立即回防补给
+[INFO] [1797846703.093384132] [sentry_decision_node]: [动作] 回防补给区：下发导航目标 (0.50, 0.00)
+[WARN] [1797846703.093636963] [sentry_decision_node]: [中断] 出击中心点：被更高优先级分支抢占，取消当前导航目标
+[INFO] [1797846703.093725937] [sentry_decision_node]: [决策] 当前执行节点：回防补给区
+[INFO] [1797846703.142762760] [sentry_decision_node]: [动作] 回防补给区：目标已被 Nav2 接受
+[WARN] [1797846703.192627127] [sentry_decision_node]: [动作] 回防补给区：导航失败（code=5），1.5 s 后第 1 次重试
+[INFO] [1797846704.792669398] [sentry_decision_node]: [动作] 回防补给区：目标已被 Nav2 接受
+[INFO] [1797846708.742818803] [sentry_decision_node]: [动作] 回防补给区：到达目标 (0.50, 0.00)
+[INFO] [1797846708.742869940] [sentry_decision_node]: [补给] 抵达补给区，调用 /supply_hp 回血
+[INFO] [1797846708.742953742] [sentry_decision_node]: [决策] 当前执行节点：补给区回血
+[INFO] [1797846708.842791580] [sentry_decision_node]: [补给] 回血完成，当前 HP=200
+[INFO] [1797846708.842830069] [sentry_decision_node]: [动作] 补给后待命：原地待命 1.0 秒
+[INFO] [1797846708.842913691] [sentry_decision_node]: [决策] 当前执行节点：补给后待命
+[INFO] [1797846708.892786863] [sentry_decision_node]: [裁判] HP 200/200 | 弹量 300 | 比赛 进行中
+[WARN] [1797846708.892835486] [sentry_decision_node]: [条件] 血量 200 >= 阈值 60：血量正常
+[WARN] [1797846708.892841631] [sentry_decision_node]: [中断] 补给后待命：待命被打断
+[INFO] [1797846708.892861418] [sentry_decision_node]: [动作] 出击中心点：下发导航目标 (3.00, 0.00)
+[INFO] [1797846708.893149845] [sentry_decision_node]: [决策] 当前执行节点：出击中心点
+[INFO] [1797846708.942829296] [sentry_decision_node]: [动作] 出击中心点：目标已被 Nav2 接受
+[INFO] [1797846713.192906759] [sentry_decision_node]: [动作] 出击中心点：到达目标 (3.00, 0.00)
+[INFO] [1797846713.192940055] [sentry_decision_node]: [动作] 中心点待命：原地待命 3.0 秒
+[INFO] [1797846713.193017532] [sentry_decision_node]: [决策] 当前执行节点：中心点待命
+[INFO] [1797846716.293043884] [sentry_decision_node]: [决策] 当前执行节点：（无）
+[INFO] [1797846716.343032186] [sentry_decision_node]: [动作] 出击中心点：下发导航目标 (3.00, 0.00)
+[INFO] [1797846716.343332467] [sentry_decision_node]: [决策] 当前执行节点：出击中心点
+[INFO] [1797846716.393022073] [sentry_decision_node]: [动作] 出击中心点：目标已被 Nav2 接受
+[INFO] [1797846716.543133436] [sentry_decision_node]: [动作] 出击中心点：到达目标 (3.00, 0.00)
+[INFO] [1797846716.543171987] [sentry_decision_node]: [动作] 中心点待命：原地待命 3.0 秒
+[INFO] [1797846716.543256858] [sentry_decision_node]: [决策] 当前执行节点：中心点待命
+[INFO] [1797846719.593128264] [sentry_decision_node]: [决策] 当前执行节点：（无）
+[INFO] [1797846719.643127287] [sentry_decision_node]: [动作] 出击中心点：下发导航目标 (3.00, 0.00)
+[INFO] [1797846719.643553288] [sentry_decision_node]: [决策] 当前执行节点：出击中心点
+[INFO] [1797846719.693122817] [sentry_decision_node]: [动作] 出击中心点：目标已被 Nav2 接受
+[INFO] [1797846719.843112082] [sentry_decision_node]: [动作] 出击中心点：到达目标 (3.00, 0.00)
+[INFO] [1797846719.843149474] [sentry_decision_node]: [动作] 中心点待命：原地待命 3.0 秒
+[INFO] [1797846719.843229733] [sentry_decision_node]: [决策] 当前执行节点：中心点待命
+[INFO] [1797846722.943238308] [sentry_decision_node]: [决策] 当前执行节点：（无）
+[INFO] [1797846722.993213213] [sentry_decision_node]: [动作] 出击中心点：下发导航目标 (3.00, 0.00)
+[INFO] [1797846722.993530432] [sentry_decision_node]: [决策] 当前执行节点：出击中心点
+[INFO] [1797846723.043201891] [sentry_decision_node]: [动作] 出击中心点：目标已被 Nav2 接受
+[INFO] [1797846723.193190056] [sentry_decision_node]: [动作] 出击中心点：到达目标 (3.00, 0.00)
+[INFO] [1797846723.193228661] [sentry_decision_node]: [动作] 中心点待命：原地待命 3.0 秒
+[INFO] [1797846723.193312387] [sentry_decision_node]: [决策] 当前执行节点：中心点待命
+[INFO] [1797846726.243333372] [sentry_decision_node]: [决策] 当前执行节点：（无）
+[INFO] [1797846726.293399492] [sentry_decision_node]: [动作] 出击中心点：下发导航目标 (3.00, 0.00)
+[INFO] [1797846726.293752316] [sentry_decision_node]: [决策] 当前执行节点：出击中心点
+[INFO] [1797846726.343297103] [sentry_decision_node]: [动作] 出击中心点：目标已被 Nav2 接受
+[INFO] [1797846726.493404335] [sentry_decision_node]: [动作] 出击中心点：到达目标 (3.00, 0.00)
+[INFO] [1797846726.493440959] [sentry_decision_node]: [动作] 中心点待命：原地待命 3.0 秒
+[INFO] [1797846726.493521591] [sentry_decision_node]: [决策] 当前执行节点：中心点待命
+[INFO] [1797846729.543411592] [sentry_decision_node]: [决策] 当前执行节点：（无）
+[INFO] [1797846729.593396981] [sentry_decision_node]: [动作] 出击中心点：下发导航目标 (3.00, 0.00)
+[INFO] [1797846729.593686583] [sentry_decision_node]: [决策] 当前执行节点：出击中心点
+[INFO] [1797846729.643379501] [sentry_decision_node]: [动作] 出击中心点：目标已被 Nav2 接受
+[INFO] [1797846729.793385633] [sentry_decision_node]: [动作] 出击中心点：到达目标 (3.00, 0.00)
+[INFO] [1797846729.793418740] [sentry_decision_node]: [动作] 中心点待命：原地待命 3.0 秒
+[INFO] [1797846729.793503810] [sentry_decision_node]: [决策] 当前执行节点：中心点待命
+[INFO] [1797846732.893578195] [sentry_decision_node]: [决策] 当前执行节点：（无）
+[INFO] [1797846732.943499438] [sentry_decision_node]: [动作] 出击中心点：下发导航目标 (3.00, 0.00)
+[INFO] [1797846732.943815461] [sentry_decision_node]: [决策] 当前执行节点：出击中心点
